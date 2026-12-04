@@ -8,23 +8,27 @@ pipeline {
         }
         stage('Build WAR') {
             steps {
-                bat 'mvn -B -DskipTests clean package'
+                dir('DevOps-Project-01/Java-Login-App') {
+                    bat 'mvn -B -DskipTests clean package'
+                }
             }
         }
         stage('Test') {
             steps {
-                bat 'mvn -B test'
+                dir('DevOps-Project-01/Java-Login-App') {
+                    bat 'mvn -B test'
+                }
             }
             post {
                 always {
-                    junit 'target/surefire-reports/*.xml'
+                    junit 'DevOps-Project-01/Java-Login-App/target/surefire-reports/*.xml'
                 }
             }
         }
     }
     post {
         success {
-            archiveArtifacts artifacts: 'target/*.war', fingerprint: true
+            archiveArtifacts artifacts: 'DevOps-Project-01/Java-Login-App/target/*.war', fingerprint: true
         }
     }
 }
