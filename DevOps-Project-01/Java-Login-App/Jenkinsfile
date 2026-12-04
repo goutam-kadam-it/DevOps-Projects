@@ -1,0 +1,30 @@
+pipeline {
+    agent any
+    stages {
+        stage('Environment Check') {
+            steps {
+                bat 'git --version && java -version && mvn -v && python --version'
+            }
+        }
+        stage('Build WAR') {
+            steps {
+                bat 'mvn -B -DskipTests clean package'
+            }
+        }
+        stage('Test') {
+            steps {
+                bat 'mvn -B test'
+            }
+            post {
+                always {
+                    junit 'target/surefire-reports/*.xml'
+                }
+            }
+        }
+    }
+    post {
+        success {
+            archiveArtifacts artifacts: 'target/*.war', fingerprint: true
+        }
+    }
+}
